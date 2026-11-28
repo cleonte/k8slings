@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- ingress4: a wrong IngressClass now fails at once with a message, instead of polling the controller for the whole 90 s timeout.
+
 ## [1.1.0] - 2026-11-28
 
 ### Added
