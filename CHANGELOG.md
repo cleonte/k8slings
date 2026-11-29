@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-29
+
 ### Fixed
 
 - ingress4: a wrong IngressClass now fails at once with a message, instead of polling the controller for the whole 90 s timeout.
@@ -246,7 +248,10 @@ The first release: a Rustlings-style course for Kubernetes, built like [golings]
 - CI runs on Linux (Go 1.26, 1.27 and stable) and Windows, a weekly macOS smoke test, and the cluster job.
 - A weekly job opens an issue when a newer kind release or Kubernetes node image than the pinned ones is out.
 
-[Unreleased]: https://github.com/cleonte/k8slings/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/cleonte/k8slings/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/cleonte/k8slings/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/cleonte/k8slings/compare/v1.0.1...v1.1.0
+[1.0.1]: https://github.com/cleonte/k8slings/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/cleonte/k8slings/compare/v0.14.1...v1.0.0
 [0.14.1]: https://github.com/cleonte/k8slings/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/cleonte/k8slings/compare/v0.13.0...v0.14.0
