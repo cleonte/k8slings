@@ -8,6 +8,7 @@ spec:
   backoffLimit: 0
   template:
     spec:
+      terminationGracePeriodSeconds: 1
       restartPolicy: Never
       containers:
         - name: report
