@@ -1,4 +1,9 @@
-shipped: "had to restart"
+shipped: "The helper has to be a native sidecar"
+objects:
+  - select: {kind: Pod, name: app}
+    assert:
+      - expr: "has(object.spec.initContainers) && object.spec.initContainers.exists(c, c.name == 'helper' && has(c.restartPolicy) && c.restartPolicy == 'Always' && has(c.startupProbe))"
+        message: "The helper has to be a native sidecar with a startup probe: the kubelet then waits for it."
 steps:
   - assert:
       resource: pod/app
@@ -9,7 +14,3 @@ steps:
       resource: pod/app
       expr: "has(object.status.containerStatuses) && object.status.containerStatuses.all(s, s.ready && s.restartCount == 0) && has(object.status.initContainerStatuses) && object.status.initContainerStatuses.all(s, s.restartCount == 0)"
       message: "The Pod is not Ready yet, or a container had to restart: the application started before the helper it needs."
-  - assert:
-      resource: pod/app
-      expr: "has(object.spec.initContainers) && object.spec.initContainers.exists(c, c.name == 'helper' && has(c.restartPolicy) && c.restartPolicy == 'Always' && has(c.startupProbe))"
-      message: "The helper has to be a native sidecar with a startup probe: the kubelet then waits for it."

@@ -1,4 +1,4 @@
-shipped: "Job report has not completed"
+shipped: "The Pod never ends"
 objects:
   - select: {kind: Job, name: report}
     assert:
@@ -6,6 +6,8 @@ objects:
         message: "The log shipper has to keep running, and as it is: it is not what has to change."
       - expr: "object.spec.template.spec.containers.exists(c, c.name == 'report' && c.command == ['sh', '-c', 'echo working; sleep 5; echo done'])"
         message: "The report is not what has to change, and it is the only main container that does the work."
+      - expr: "has(object.spec.template.spec.initContainers) && object.spec.template.spec.initContainers.exists(c, c.name == 'log-shipper' && has(c.restartPolicy) && c.restartPolicy == 'Always')"
+        message: "The Pod never ends: the log shipper is an ordinary container, so nothing stops it when the report is done."
 steps:
   - assert:
       resource: job/report

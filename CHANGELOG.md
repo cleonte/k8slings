@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - ingress4: a wrong IngressClass now fails at once with a message, instead of polling the controller for the whole 90 s timeout.
+- lifecycle2, lifecycle3: the unsolved exercise now fails at once (the missing native sidecar is a manifest check), instead of polling for the whole timeout. lifecycle2's Pod also has a 1 s grace period, so its solution no longer waits 30 s for the log shipper to be killed.
 
 ## [1.1.0] - 2026-11-28
 
