@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- lifecycle3: when a container had to restart (for instance a startup probe that gave up too early), the check now says so and points at `kubectl describe pod`, and fails at once instead of polling for the whole timeout. It used to report "not Ready yet, or a container had to restart", although a restart count never goes back to zero.
+
 ## [1.1.1] - 2026-11-29
 
 ### Fixed
