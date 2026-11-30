@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-11-30
+
 ### Fixed
 
 - resources2: the unsolved exercise now fails at once and says why: three replicas of a container with no requests of its own ask for more CPU than the namespace quota allows, because the LimitRange default applies. It used to wait out the whole timeout with only "rolling out", which left a learner unsure whether to change the quota or the replica count.
@@ -253,7 +255,8 @@ The first release: a Rustlings-style course for Kubernetes, built like [golings]
 - CI runs on Linux (Go 1.26, 1.27 and stable) and Windows, a weekly macOS smoke test, and the cluster job.
 - A weekly job opens an issue when a newer kind release or Kubernetes node image than the pinned ones is out.
 
-[Unreleased]: https://github.com/cleonte/k8slings/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/cleonte/k8slings/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/cleonte/k8slings/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/cleonte/k8slings/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/cleonte/k8slings/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/cleonte/k8slings/compare/v1.0.0...v1.0.1
