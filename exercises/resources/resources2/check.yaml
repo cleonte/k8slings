@@ -1,4 +1,16 @@
-shipped: "rolling out"
+shipped: "Three replicas of this container ask for more CPU"
+objects:
+  - select: {kind: Deployment, name: web}
+    assert:
+      - expr: >-
+          objects.filter(q, q.kind == 'ResourceQuota' && has(q.spec.hard) && 'requests.cpu' in q.spec.hard).all(q,
+          objects.filter(r, r.kind == 'LimitRange').all(r,
+          r.spec.limits.filter(d, d.type == 'Container' && has(d.defaultRequest) && 'cpu' in d.defaultRequest).all(d,
+          object.spec.template.spec.containers.all(c,
+          (has(c.resources) && has(c.resources.requests) && 'cpu' in c.resources.requests ? quantity(c.resources.requests.cpu) :
+          has(c.resources) && has(c.resources.limits) && 'cpu' in c.resources.limits ? quantity(c.resources.limits.cpu) :
+          quantity(d.defaultRequest.cpu)) * (has(object.spec.replicas) ? double(object.spec.replicas) : 1.0) <= quantity(q.spec.hard['requests.cpu'])))))
+        message: "Three replicas of this container ask for more CPU than the namespace quota allows: a container with no requests of its own gets the LimitRange default. The quota and the replica count stay as they are; change what the container asks for."
 steps:
   - assert:
       resource: resourcequota/team-quota
