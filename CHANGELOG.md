@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- resources2: the unsolved exercise now fails at once and says why: three replicas of a container with no requests of its own ask for more CPU than the namespace quota allows, because the LimitRange default applies. It used to wait out the whole timeout with only "rolling out", which left a learner unsure whether to change the quota or the replica count.
 - lifecycle3: when a container had to restart (for instance a startup probe that gave up too early), the check now says so and points at `kubectl describe pod`, and fails at once instead of polling for the whole timeout. It used to report "not Ready yet, or a container had to restart", although a restart count never goes back to zero.
 
 ## [1.1.1] - 2026-11-29
