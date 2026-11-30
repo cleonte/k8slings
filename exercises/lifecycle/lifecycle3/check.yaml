@@ -12,5 +12,10 @@ steps:
     now: true
   - assert:
       resource: pod/app
-      expr: "has(object.status.containerStatuses) && object.status.containerStatuses.all(s, s.ready && s.restartCount == 0) && has(object.status.initContainerStatuses) && object.status.initContainerStatuses.all(s, s.restartCount == 0)"
-      message: "The Pod is not Ready yet, or a container had to restart: the application started before the helper it needs."
+      expr: "(!has(object.status.containerStatuses) || object.status.containerStatuses.all(s, s.restartCount == 0)) && (!has(object.status.initContainerStatuses) || object.status.initContainerStatuses.all(s, s.restartCount == 0))"
+      message: "A container had to restart, and a restart count never goes back to zero. `k8slings kubectl describe pod app` says why: look at the events and at which container restarted."
+    now: true
+  - assert:
+      resource: pod/app
+      expr: "has(object.status.containerStatuses) && object.status.containerStatuses.all(s, s.ready)"
+      message: "The Pod is not Ready yet."
