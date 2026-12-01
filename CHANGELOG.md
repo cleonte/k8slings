@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-01
+
 ### Fixed
 
 - gatewayapi6: a route hostname that the Gateway listener does not serve now fails at once with a message, instead of after the whole 120 s timeout waiting for the route to be Accepted. A route without `hostnames`, or with a wildcard hostname, is still judged by the controller.
@@ -277,7 +279,8 @@ The first release: a Rustlings-style course for Kubernetes, built like [golings]
 - CI runs on Linux (Go 1.26, 1.27 and stable) and Windows, a weekly macOS smoke test, and the cluster job.
 - A weekly job opens an issue when a newer kind release or Kubernetes node image than the pinned ones is out.
 
-[Unreleased]: https://github.com/cleonte/k8slings/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/cleonte/k8slings/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/cleonte/k8slings/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/cleonte/k8slings/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/cleonte/k8slings/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/cleonte/k8slings/compare/v1.1.1...v1.1.2
