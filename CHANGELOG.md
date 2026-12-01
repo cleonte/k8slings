@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - disruption2: a budget that can never allow a disruption (`maxUnavailable` of 0 or `0%`, or a `minAvailable` that is every replica) now fails at once with a message, instead of polling the PodDisruptionBudget status for the whole timeout.
+- autoscaling5: a container that requests no CPU (nothing, `0`, an empty `requests` block or a memory request only) now fails at once with a message that says a Utilization target is a percentage of the request, instead of waiting out the whole 150 s for ScalingActive. A CPU limit alone is accepted, because Kubernetes then uses it as the request.
 
 ## [1.1.2] - 2026-11-30
 
