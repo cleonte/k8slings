@@ -1,4 +1,4 @@
-shipped: "Accepted"
+shipped: "The listener of the Gateway only serves its own hostname"
 objects:
   - select: {kind: Gateway, name: shop}
     assert:
@@ -8,6 +8,8 @@ objects:
     assert:
       - expr: "object.spec.parentRefs.size() == 1 && object.spec.parentRefs[0].name == 'shop' && object.spec.rules[0].backendRefs[0].name == 'web'"
         message: "Keep the route attached to the Gateway shop, and sending to the Service web."
+      - expr: "!has(object.spec.hostnames) || object.spec.hostnames.exists(h, objects.exists(g, g.kind == 'Gateway' && g.metadata.name == 'shop' && g.spec.listeners.exists(l, !has(l.hostname) || l.hostname == h || h.startsWith('*.'))))"
+        message: "The listener of the Gateway only serves its own hostname: a hostname of the route has to match it."
 steps:
   - ready: {pod: web}
   - ready: {pod: client}
