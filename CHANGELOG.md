@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-01
+
 ### Added
 
 - A Helm topic and a new exercise mode, **chart**: you repair a small Helm chart and k8slings checks what `helm template` renders from it, with the same strict schema and assertions as a manifest. It needs the `helm` binary (4.3.2 is what the exercises are proven with; `k8slings doctor` says what you have) and no cluster; without helm the exercises are skipped, and they are skipped on Windows for now. First two exercises: helm1 (a value that never arrives) and helm2 (whitespace is structure). Installing releases, repositories, chart dependencies and OCI registries are not part of them.
@@ -271,7 +273,8 @@ The first release: a Rustlings-style course for Kubernetes, built like [golings]
 - CI runs on Linux (Go 1.26, 1.27 and stable) and Windows, a weekly macOS smoke test, and the cluster job.
 - A weekly job opens an issue when a newer kind release or Kubernetes node image than the pinned ones is out.
 
-[Unreleased]: https://github.com/cleonte/k8slings/compare/v1.1.3...HEAD
+[Unreleased]: https://github.com/cleonte/k8slings/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/cleonte/k8slings/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/cleonte/k8slings/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/cleonte/k8slings/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/cleonte/k8slings/compare/v1.1.0...v1.1.1
