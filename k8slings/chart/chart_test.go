@@ -2,6 +2,9 @@ package chart
 
 import (
 	"errors"
+	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -97,5 +100,23 @@ func TestShortKeepsTheLinesThatSayWhatIsWrong(t *testing.T) {
 	}
 	if got := Short("/tmp/k8slings-helm-9/chart is bad", "/tmp/k8slings-helm-9/chart"); got[0] != "chart is bad" {
 		t.Fatalf("the temporary folder must not show: %q", got)
+	}
+}
+
+// CI installs one Helm, by version and checksum, in test.yml. This keeps that
+// step equal to the constant the proofs and doctor use.
+func TestWorkflowInstallsThePinnedHelm(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "..", ".github", "workflows", "test.yml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(data), `HELM_VERSION: "`+HelmVersion+`"`) {
+		t.Errorf("test.yml does not install helm %s (chart.HelmVersion): change both together, with the new checksum", HelmVersion)
+	}
+	if !regexp.MustCompile(`HELM_SHA256: [0-9a-f]{64}\n`).Match(data) {
+		t.Error("test.yml must verify the download against a SHA-256")
+	}
+	if !strings.Contains(string(data), "K8SLINGS_REQUIRE_HELM") {
+		t.Error("test.yml must make a missing helm a failure (K8SLINGS_REQUIRE_HELM)")
 	}
 }
