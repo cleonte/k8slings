@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - disruption2: a budget that can never allow a disruption (`maxUnavailable` of 0 or `0%`, or a `minAvailable` that is every replica) now fails at once with a message, instead of polling the PodDisruptionBudget status for the whole timeout.
 
+### Changed
+
+- The **gateway** add-on is Traefik v3.7.20 now (it was v3.7.17), from chart 42.4.3: security and dependency fixes of 3.7.18 to 3.7.20, none of them in the Gateway API or Ingress behaviour the exercises use. `cluster addon install gateway` updates an installed one. The Gateway API CRDs stay at v1.6.1 on purpose: Traefik 3.7 supports that version.
+
 ## [1.1.2] - 2026-11-30
 
 ### Fixed
