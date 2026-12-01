@@ -7,14 +7,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-CHART_VERSION=42.3.1   # Traefik v3.7.17; v3.7 supports Gateway API v1.6.1
+CHART_VERSION=42.4.3   # Traefik v3.7.20; v3.7 supports Gateway API v1.6.1
 NAMESPACE=addon-traefik
 
 helm repo add traefik https://traefik.github.io/charts >/dev/null 2>&1 || true
 helm repo update traefik >/dev/null
 out=addons/gateway/traefik.yaml
 {
-  echo "# Traefik v3.7.17, rendered by scripts/render-addons.sh:"
+  echo "# Traefik v3.7.20, rendered by scripts/render-addons.sh:"
   echo "#   helm template traefik traefik/traefik --version $CHART_VERSION --namespace $NAMESPACE -f scripts/addons/traefik-values.yaml"
   echo "# Pinned and committed; never rendered or fetched at run time (see addons/gateway/addon.yaml)."
   printf 'apiVersion: v1\nkind: Namespace\nmetadata:\n  name: %s\n---\n' "$NAMESPACE"
