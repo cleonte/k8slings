@@ -6,8 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-01
+
 ### Fixed
 
+- statefulsets2, volumes1, volumes4, scheduling4: a mistake that is visible in the file now fails at once with a message, instead of after the whole timeout: a `serviceName` that names no Service, a claim that names a StorageClass this cluster does not have or asks for an access mode that disk storage cannot give. scheduling4's check also accepted a required `podAffinity` (the shipped fault), so the shipped file only failed at runtime; only anti-affinity or a topology spread is accepted now.
 - disruption2: a budget that can never allow a disruption (`maxUnavailable` of 0 or `0%`, or a `minAvailable` that is every replica) now fails at once with a message, instead of polling the PodDisruptionBudget status for the whole timeout.
 - autoscaling5: a container that requests no CPU (nothing, `0`, an empty `requests` block or a memory request only) now fails at once with a message that says a Utilization target is a percentage of the request, instead of waiting out the whole 150 s for ScalingActive. A CPU limit alone is accepted, because Kubernetes then uses it as the request.
 
@@ -19,7 +22,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- statefulsets2, volumes1, volumes4, scheduling4: a mistake that is visible in the file now fails at once with a message, instead of after the whole timeout: a `serviceName` that names no Service, a claim that names a StorageClass this cluster does not have or asks for an access mode that disk storage cannot give. scheduling4's check also accepted a required `podAffinity` (the shipped fault), so the shipped file only failed at runtime; only anti-affinity or a topology spread is accepted now.
 - resources2: the unsolved exercise now fails at once and says why: three replicas of a container with no requests of its own ask for more CPU than the namespace quota allows, because the LimitRange default applies. It used to wait out the whole timeout with only "rolling out", which left a learner unsure whether to change the quota or the replica count.
 - lifecycle3: when a container had to restart (for instance a startup probe that gave up too early), the check now says so and points at `kubectl describe pod`, and fails at once instead of polling for the whole timeout. It used to report "not Ready yet, or a container had to restart", although a restart count never goes back to zero.
 
@@ -265,7 +267,8 @@ The first release: a Rustlings-style course for Kubernetes, built like [golings]
 - CI runs on Linux (Go 1.26, 1.27 and stable) and Windows, a weekly macOS smoke test, and the cluster job.
 - A weekly job opens an issue when a newer kind release or Kubernetes node image than the pinned ones is out.
 
-[Unreleased]: https://github.com/cleonte/k8slings/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/cleonte/k8slings/compare/v1.1.3...HEAD
+[1.1.3]: https://github.com/cleonte/k8slings/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/cleonte/k8slings/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/cleonte/k8slings/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/cleonte/k8slings/compare/v1.0.1...v1.1.0
