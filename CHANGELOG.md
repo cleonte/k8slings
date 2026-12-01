@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- gatewayapi6: a route hostname that the Gateway listener does not serve now fails at once with a message, instead of after the whole 120 s timeout waiting for the route to be Accepted. A route without `hostnames`, or with a wildcard hostname, is still judged by the controller.
+
 ## [1.2.0] - 2026-12-01
 
 ### Added
