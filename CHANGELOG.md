@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A Helm topic and a new exercise mode, **chart**: you repair a small Helm chart and k8slings checks what `helm template` renders from it, with the same strict schema and assertions as a manifest. It needs the `helm` binary (4.3.2 is what the exercises are proven with; `k8slings doctor` says what you have) and no cluster; without helm the exercises are skipped, and they are skipped on Windows for now. First two exercises: helm1 (a value that never arrives) and helm2 (whitespace is structure). Installing releases, repositories, chart dependencies and OCI registries are not part of them.
+
 ## [1.1.2] - 2026-11-30
 
 ### Fixed

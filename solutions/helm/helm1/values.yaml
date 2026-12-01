@@ -1,0 +1,6 @@
+# helm1: a value that never arrives.
+replicaCount: 3
+
+image:
+  repository: nginx
+  tag: "1.27"
