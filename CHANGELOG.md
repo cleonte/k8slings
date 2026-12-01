@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- autoscaling5: a container that requests no CPU (nothing, `0`, an empty `requests` block or a memory request only) now fails at once with a message that says a Utilization target is a percentage of the request, instead of waiting out the whole 150 s for ScalingActive. A CPU limit alone is accepted, because Kubernetes then uses it as the request.
+
 ## [1.1.2] - 2026-11-30
 
 ### Fixed
