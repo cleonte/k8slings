@@ -10,6 +10,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - A Helm topic and a new exercise mode, **chart**: you repair a small Helm chart and k8slings checks what `helm template` renders from it, with the same strict schema and assertions as a manifest. It needs the `helm` binary (4.3.2 is what the exercises are proven with; `k8slings doctor` says what you have) and no cluster; without helm the exercises are skipped, and they are skipped on Windows for now. First two exercises: helm1 (a value that never arrives) and helm2 (whitespace is structure). Installing releases, repositories, chart dependencies and OCI registries are not part of them.
 
+## [1.1.3] - 2026-12-01
+
+### Fixed
+
+- statefulsets2, volumes1, volumes4, scheduling4: a mistake that is visible in the file now fails at once with a message, instead of after the whole timeout: a `serviceName` that names no Service, a claim that names a StorageClass this cluster does not have or asks for an access mode that disk storage cannot give. scheduling4's check also accepted a required `podAffinity` (the shipped fault), so the shipped file only failed at runtime; only anti-affinity or a topology spread is accepted now.
+- disruption2: a budget that can never allow a disruption (`maxUnavailable` of 0 or `0%`, or a `minAvailable` that is every replica) now fails at once with a message, instead of polling the PodDisruptionBudget status for the whole timeout.
+- autoscaling5: a container that requests no CPU (nothing, `0`, an empty `requests` block or a memory request only) now fails at once with a message that says a Utilization target is a percentage of the request, instead of waiting out the whole 150 s for ScalingActive. A CPU limit alone is accepted, because Kubernetes then uses it as the request.
+
+### Changed
+
+- The **gateway** add-on is Traefik v3.7.20 now (it was v3.7.17), from chart 42.4.3: security and dependency fixes of 3.7.18 to 3.7.20, none of them in the Gateway API or Ingress behaviour the exercises use. `cluster addon install gateway` updates an installed one. The Gateway API CRDs stay at v1.6.1 on purpose: Traefik 3.7 supports that version.
+
 ## [1.1.2] - 2026-11-30
 
 ### Fixed
@@ -259,7 +271,8 @@ The first release: a Rustlings-style course for Kubernetes, built like [golings]
 - CI runs on Linux (Go 1.26, 1.27 and stable) and Windows, a weekly macOS smoke test, and the cluster job.
 - A weekly job opens an issue when a newer kind release or Kubernetes node image than the pinned ones is out.
 
-[Unreleased]: https://github.com/cleonte/k8slings/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/cleonte/k8slings/compare/v1.1.3...HEAD
+[1.1.3]: https://github.com/cleonte/k8slings/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/cleonte/k8slings/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/cleonte/k8slings/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/cleonte/k8slings/compare/v1.0.1...v1.1.0

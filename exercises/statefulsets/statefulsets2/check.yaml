@@ -1,4 +1,9 @@
-shipped: "bad address"
+shipped: "serviceName names a Service that this file does not create"
+objects:
+  - select: {kind: StatefulSet, name: web}
+    assert:
+      - expr: "objects.exists(s, s.kind == 'Service' && s.metadata.name == object.spec.serviceName)"
+        message: "serviceName names a Service that this file does not create."
 steps:
   - assert:
       resource: service/web

@@ -1,5 +1,5 @@
 name: gateway
-version: v3.7.17
+version: v3.7.20
 source: github.com/traefik/traefik
 description: Traefik, the Ingress controller (class traefik) and Gateway API controller (GatewayClass traefik, Gateway addon-traefik/gateway). Reached inside the cluster at traefik.addon-traefik.svc.
 namespace: addon-traefik
@@ -9,7 +9,7 @@ ready:
   - deployment/traefik
 gateway: addon-traefik/gateway
 images:
-  - docker.io/traefik:v3.7.17
+  - docker.io/traefik:v3.7.20
 clusterWide:
   - Namespace addon-traefik
   - ClusterRole traefik-addon-traefik

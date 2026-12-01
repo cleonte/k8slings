@@ -1,5 +1,4 @@
-shipped: "ScalingActive"
-shipped_details: "missing request for cpu"
+shipped: "Utilization target is a percentage of the request, and this container requests no CPU"
 objects:
   - select: {kind: HorizontalPodAutoscaler, name: web}
     assert:
@@ -9,6 +8,11 @@ objects:
     assert:
       - expr: "object.spec.template.spec.containers.size() == 1 && object.spec.template.spec.containers[0].image == 'nginx:1.27'"
         message: "Keep the container as it is: it is what it requests that is missing."
+      - expr: >-
+          object.spec.template.spec.containers.all(c, has(c.resources) &&
+          (has(c.resources.requests) && 'cpu' in c.resources.requests ? quantity(string(c.resources.requests.cpu)) > 0.0 :
+          has(c.resources.limits) && 'cpu' in c.resources.limits && quantity(string(c.resources.limits.cpu)) > 0.0))
+        message: "A Utilization target is a percentage of the request, and this container requests no CPU: the autoscaler has nothing to take a percentage of."
 steps:
   - rollout: deployment/web
   - assert:

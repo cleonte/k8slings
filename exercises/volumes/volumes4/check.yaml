@@ -1,6 +1,9 @@
-shipped: "PersistentVolumeClaim data is not Bound"
-shipped_details: "NodePath only supports ReadWriteOnce"
+shipped: "keeps its volumes on the disk of one node"
 objects:
+  - select: {kind: PersistentVolumeClaim, name: data}
+    assert:
+      - expr: "object.spec.accessModes.all(m, m != 'ReadWriteMany' && m != 'ReadOnlyMany')"
+        message: "The default StorageClass of this cluster keeps its volumes on the disk of one node: they cannot be shared by many nodes."
   - select: {kind: Pod, name: app}
     assert:
       - expr: "has(object.spec.volumes) && object.spec.volumes.exists(v, has(v.persistentVolumeClaim) && v.persistentVolumeClaim.claimName == 'data')"
