@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"cel.dev/cel-go/cel"
+	"github.com/cleonte/k8slings/k8slings/chart"
 	"sigs.k8s.io/yaml"
 )
 
@@ -33,6 +34,9 @@ type File struct {
 	Steps []Step `json:"steps"`
 	// Query is set for a query exercise (see query.go).
 	Query *QuerySpec `json:"query"`
+	// Chart is what `helm template` is asked for in a chart exercise: the
+	// release, the namespace and the values. Without it, the defaults.
+	Chart *chart.Options `json:"chart"`
 }
 
 // SchemaMode is "strict" or "off". YAML 1.1 reads an unquoted `off` as the
@@ -100,6 +104,11 @@ func Load(data []byte) (*Compiled, error) {
 	case "off":
 	default:
 		return nil, fmt.Errorf("check.yaml: schema must be strict or off, got %q", f.Schema)
+	}
+	if f.Chart != nil {
+		if _, err := chart.Args("chart", *f.Chart); err != nil {
+			return nil, fmt.Errorf("check.yaml: chart: %w", err)
+		}
 	}
 	env, err := cel.NewEnv(
 		cel.Variable("object", cel.DynType),

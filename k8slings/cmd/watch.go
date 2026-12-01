@@ -20,7 +20,7 @@ import (
 // backups and temporary files.
 func isExerciseFile(name string) bool {
 	base := filepath.Base(name)
-	return watcher.SkipEditorFiles(name) && (strings.HasSuffix(base, ".yaml") || strings.HasSuffix(base, ".yml") || strings.HasSuffix(base, ".kubectl"))
+	return watcher.SkipEditorFiles(name) && (strings.HasSuffix(base, ".yaml") || strings.HasSuffix(base, ".yml") || strings.HasSuffix(base, ".kubectl") || strings.HasSuffix(base, ".tpl"))
 }
 
 // debounce is how long the watcher waits for a burst of file events to settle.

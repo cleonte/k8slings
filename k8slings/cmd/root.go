@@ -7,6 +7,7 @@ import (
 	"os/signal"
 
 	"github.com/cleonte/k8slings"
+	"github.com/cleonte/k8slings/k8slings/cluster"
 	"github.com/cleonte/k8slings/k8slings/exercises"
 	"github.com/cleonte/k8slings/k8slings/schema"
 	"github.com/spf13/cobra"
@@ -17,7 +18,7 @@ const infoFile = "info.toml"
 // newEnv is what running exercises needs. The cluster is there for cluster
 // exercises; without a cluster they are skipped, never failed.
 func newEnv() *exercises.Env {
-	env := &exercises.Env{Embedded: k8slings.FS, Solutions: k8slings.Solutions, Validator: schema.New(k8slings.Schemas)}
+	env := &exercises.Env{Embedded: k8slings.FS, Solutions: k8slings.Solutions, Validator: schema.New(k8slings.Schemas), Helm: cluster.Helm{Runner: cluster.ExecRunner{}}}
 	if cl, err := defaultCluster(); err == nil {
 		env.Kube = cl
 	}

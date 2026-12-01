@@ -117,10 +117,35 @@ func Reset(src fs.FS, root, name string) (string, error) {
 		if err := os.WriteFile(target, original, 0o644); err != nil {
 			return "", err
 		}
+		// A chart is a folder, and the learner may have repaired any file of it.
+		if ex.Mode == exercises.ModeChart {
+			if err := restoreFolder(src, root, ex.Path); err != nil {
+				return "", err
+			}
+		}
 		// The file is the original again: a later update may replace it safely.
 		_ = exercises.RecordOriginals(root, map[string]string{ex.Name: lw.Hash(original)}, nil)
 		_ = exercises.ForgetPassed(root, ex.Name) // it has to pass again
 		return path.Clean(ex.Source()), nil
 	}
 	return "", exercises.ErrExerciseNotFound
+}
+
+// restoreFolder writes every file of the exercise folder dir that the learner
+// gets back from src, over what is there. Files the learner added stay.
+func restoreFolder(src fs.FS, root, dir string) error {
+	return fs.WalkDir(src, dir, func(name string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || exercises.EmbeddedOnly(name) {
+			return err
+		}
+		data, err := fs.ReadFile(src, name)
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(root, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+			return err
+		}
+		return os.WriteFile(target, data, 0o644)
+	})
 }

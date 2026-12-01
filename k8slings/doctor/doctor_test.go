@@ -2,12 +2,15 @@ package doctor
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"testing/fstest"
 
+	"github.com/cleonte/k8slings/k8slings/chart"
 	"github.com/cleonte/k8slings/k8slings/exercises"
 	ws "github.com/cleonte/k8slings/k8slings/workspace"
 )
@@ -158,6 +161,33 @@ func TestDoctorSaysWhetherKubectlIsThereForTheOfflineQueryExercises(t *testing.T
 	for _, c := range Run(context.Background(), plain, env) {
 		if c.Name == "kubectl (offline queries)" {
 			t.Errorf("unexpected %+v", c)
+		}
+	}
+}
+
+func TestHelmCheck(t *testing.T) {
+	all := []exercises.Exercise{{Name: "helm1", Mode: exercises.ModeChart}, {Name: "pods1", Mode: exercises.ModeManifest}}
+	if _, ok := helmCheck(all[1:], Env{HelmVersion: func() (string, error) { return "", nil }}); ok {
+		t.Fatal("without a chart exercise there is nothing to say")
+	}
+	if runtime.GOOS == "windows" {
+		return
+	}
+	for _, tc := range []struct {
+		version string
+		err     error
+		status  Status
+		detail  string
+	}{
+		{chart.HelmVersion, nil, OK, "helm " + chart.HelmVersion},
+		{"4.3.9", nil, OK, "helm 4.3.9"},
+		{"3.22.1", nil, Warn, "proven with helm " + chart.HelmVersion},
+		{"4.2.4", nil, Warn, "proven with helm " + chart.HelmVersion},
+		{"", errors.New("not found"), Warn, "not found"},
+	} {
+		c, ok := helmCheck(all, Env{HelmVersion: func() (string, error) { return tc.version, tc.err }})
+		if !ok || c.Status != tc.status || !strings.Contains(c.Detail, tc.detail) {
+			t.Errorf("%q %v: %+v", tc.version, tc.err, c)
 		}
 	}
 }

@@ -102,3 +102,35 @@ func TestResetMakesTheExerciseHavePassAgain(t *testing.T) {
 		t.Fatal("a reset exercise has to pass again before it is done")
 	}
 }
+
+func TestResetOfAChartExerciseRestoresTheWholeFolder(t *testing.T) {
+	src := fstest.MapFS{
+		"info.toml":                                   {Data: []byte("[[exercises]]\nname='c1'\npath='exercises/helm/c1'\ntopic='helm'\nmode='chart'\nedit='values.yaml'\nhint='h'\n")},
+		"exercises/helm/c1/values.yaml":               {Data: []byte("# I AM NOT DONE\nreplicas: 3\n")},
+		"exercises/helm/c1/templates/deployment.yaml": {Data: []byte("kind: Deployment\n")},
+		"exercises/helm/c1/check.yaml":                {Data: []byte("shipped: x\n")},
+	}
+	root := t.TempDir()
+	dir := filepath.Join(root, "exercises/helm/c1")
+	if err := os.MkdirAll(filepath.Join(dir, "templates"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for name, content := range map[string]string{"values.yaml": "replicaCount: 3\n", "templates/deployment.yaml": "mine\n", "templates/extra.yaml": "kept\n"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := Reset(src, root, "c1")
+	if err != nil || got != "exercises/helm/c1/values.yaml" {
+		t.Fatalf("%q %v", got, err)
+	}
+	for name, want := range map[string]string{"values.yaml": "# I AM NOT DONE\nreplicas: 3\n", "templates/deployment.yaml": "kind: Deployment\n", "templates/extra.yaml": "kept\n"} {
+		data, err := os.ReadFile(filepath.Join(dir, name))
+		if err != nil || string(data) != want {
+			t.Errorf("%s = %q, %v; want %q", name, data, err, want)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(dir, "check.yaml")); err == nil {
+		t.Error("check.yaml stays in the binary")
+	}
+}
