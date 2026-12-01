@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- disruption2: a budget that can never allow a disruption (`maxUnavailable` of 0 or `0%`, or a `minAvailable` that is every replica) now fails at once with a message, instead of polling the PodDisruptionBudget status for the whole timeout.
+
 ## [1.1.2] - 2026-11-30
 
 ### Fixed
