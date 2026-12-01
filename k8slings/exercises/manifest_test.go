@@ -55,6 +55,10 @@ func TestManifest(t *testing.T) {
 				testQueryExercise(t, ex)
 				return
 			}
+			if ex.Mode == exercises.ModeChart {
+				testChartExercise(t, ex)
+				return
+			}
 			for _, f := range []string{"README.md", exercises.ExerciseFile, exercises.CheckFile} {
 				if _, err := fs.Stat(k8slings.FS, path.Join(ex.Path, f)); err != nil {
 					t.Errorf("missing %s: %v", f, err)
@@ -112,9 +116,9 @@ func TestManifest(t *testing.T) {
 
 // Every folder below exercises/ and solutions/ must belong to an exercise.
 func TestNoOrphans(t *testing.T) {
-	known := map[string]bool{}
+	known := map[string]string{} // folder -> mode
 	for _, ex := range load(t) {
-		known[ex.Path] = true
+		known[ex.Path] = ex.Mode
 	}
 	for _, root := range []struct {
 		fsys   fs.FS
@@ -128,7 +132,20 @@ func TestNoOrphans(t *testing.T) {
 			if root.prefix == "solutions" {
 				dir = "exercises/" + strings.TrimPrefix(dir, "solutions/")
 			}
-			if !known[dir] {
+			// A chart exercise is a folder tree (templates/, alternative-*/ and
+			// shortcut-*/ below solutions): its files belong to it at any depth.
+			// Every other exercise is a flat folder.
+			if _, ok := known[dir]; !ok {
+				for up := path.Dir(dir); strings.Count(up, "/") >= 2; up = path.Dir(up) {
+					if mode, ok := known[up]; ok {
+						if mode == exercises.ModeChart {
+							dir = up
+						}
+						break
+					}
+				}
+			}
+			if _, ok := known[dir]; !ok {
 				t.Errorf("%s does not belong to an exercise in info.toml", p)
 			}
 			return nil
@@ -188,6 +205,10 @@ func TestModesAndImages(t *testing.T) {
 		case exercises.ModeManifest:
 			if c.HasSteps() {
 				t.Errorf("%s is a manifest exercise, so its check.yaml must not have steps", ex.Name)
+			}
+		case exercises.ModeChart:
+			if c.HasSteps() {
+				t.Errorf("%s is a chart exercise: it renders offline, so its check.yaml must not have steps", ex.Name)
 			}
 		case exercises.ModeQuery:
 			// Images matter only where a Pod is created: in the state and its variant.

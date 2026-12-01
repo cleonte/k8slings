@@ -1,0 +1,8 @@
+# I AM NOT DONE
+# helm1: a value that never arrives.
+# TODO: where does the Deployment look for its replica count, and what is it called there?
+replicas: 3
+
+image:
+  repository: nginx
+  tag: "1.27"

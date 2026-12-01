@@ -1,0 +1,1 @@
+# rejected: "The Deployment should run 3 replicas"

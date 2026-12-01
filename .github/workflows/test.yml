@@ -36,7 +36,24 @@ jobs:
         version: v2.15.0
         args: --build-tags cluster
 
+    # The chart exercises are proven with one Helm, pinned here by version and
+    # SHA-256 (the checksum is the one in the release notes of that Helm, and
+    # TestWorkflowInstallsThePinnedHelm keeps this step equal to chart.HelmVersion).
+    # Nothing is piped to a shell, and a download that does not match is not used.
+    - name: Install Helm
+      env:
+        HELM_VERSION: "4.3.2"
+        HELM_SHA256: d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983
+      run: |
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/helm.tar.gz" "https://get.helm.sh/helm-v${HELM_VERSION}-linux-amd64.tar.gz"
+        echo "${HELM_SHA256}  $RUNNER_TEMP/helm.tar.gz" | sha256sum --check --strict
+        mkdir "$RUNNER_TEMP/helm"
+        tar -xzf "$RUNNER_TEMP/helm.tar.gz" -C "$RUNNER_TEMP/helm" --strip-components=1 linux-amd64/helm
+        echo "$RUNNER_TEMP/helm" >> "$GITHUB_PATH"
+
     - name: Test
+      env:
+        K8SLINGS_REQUIRE_HELM: "1" # a missing or different helm fails the chart proofs instead of skipping them
       run: go test -v ./...
 
   windows:

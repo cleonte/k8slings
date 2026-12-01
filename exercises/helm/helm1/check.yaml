@@ -1,0 +1,10 @@
+shipped: "The Deployment should run 3 replicas"
+chart:
+  release: web
+objects:
+  - select: {kind: Deployment, name: web}
+    assert:
+      - expr: "has(object.spec.replicas) && object.spec.replicas == 3"
+        message: "The Deployment should run 3 replicas: the number values.yaml asks for."
+      - expr: "object.spec.template.spec.containers.size() == 1 && object.spec.template.spec.containers[0].image == 'nginx:1.27'"
+        message: "Keep the container and its image as they are: the problem is the replica count."

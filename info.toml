@@ -1130,6 +1130,26 @@ The route is Accepted and the Service has endpoints, so the traffic is not reach
 docs = "https://gateway-api.sigs.k8s.io/api-types/httproute/#matches"
 
 [[exercises]]
+name = "helm1"
+path = "exercises/helm/helm1"
+topic = "helm"
+mode = "chart"
+edit = "values.yaml"
+hint = """
+A template reads a key of values.yaml by name, and Helm prints nothing for a key that is not there. Does the name in the template match the name in values.yaml?"""
+docs = "https://helm.sh/docs/chart_template_guide/values_files/"
+
+[[exercises]]
+name = "helm2"
+path = "exercises/helm/helm2"
+topic = "helm"
+mode = "chart"
+edit = "templates/deployment.yaml"
+hint = """
+`toYaml` prints a block at column 0, and `indent` or `nindent` moves every line of it. Count the spaces in front of the line above the tag, and put the block one level deeper."""
+docs = "https://helm.sh/docs/chart_template_guide/yaml_techniques/"
+
+[[exercises]]
 name = "capstone1"
 path = "exercises/capstone/capstone1"
 topic = "capstone"

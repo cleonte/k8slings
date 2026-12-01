@@ -1,0 +1,6 @@
+apiVersion: v2
+name: web
+description: A web server, as a chart for the k8slings exercises
+type: application
+version: 0.1.0
+appVersion: "1.27"

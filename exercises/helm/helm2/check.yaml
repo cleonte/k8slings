@@ -1,0 +1,12 @@
+shipped: "The chart does not render"
+chart:
+  release: web
+objects:
+  - select: {kind: Deployment, name: web}
+    assert:
+      - expr: "object.spec.template.spec.containers.size() == 1 && object.spec.template.spec.containers[0].image == 'nginx:1.27'"
+        message: "Keep the container and its image as they are."
+      - expr: "has(object.spec.template.spec.containers[0].resources) && has(object.spec.template.spec.containers[0].resources.limits) && has(object.spec.template.spec.containers[0].resources.requests)"
+        message: "The container should have the requests and the limits of values.yaml."
+      - expr: "object.spec.template.spec.containers[0].resources.requests.cpu == '50m' && object.spec.template.spec.containers[0].resources.requests.memory == '64Mi' && object.spec.template.spec.containers[0].resources.limits.cpu == '200m' && object.spec.template.spec.containers[0].resources.limits.memory == '128Mi'"
+        message: "The resources of the container should be the ones values.yaml asks for."

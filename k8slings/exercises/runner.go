@@ -8,6 +8,7 @@ import (
 	"os"
 	"path"
 	"regexp"
+	"runtime"
 	"strings"
 	"time"
 
@@ -52,6 +53,9 @@ type Env struct {
 	Validator *schema.Validator
 	// Kube is nil when there is no cluster support; cluster exercises are then skipped.
 	Kube Kube
+	// Helm renders the charts of chart exercises. Nil, or without the helm
+	// binary, and those exercises are skipped.
+	Helm Renderer
 	// Poll is how often a cluster check is repeated; default 2 seconds.
 	Poll time.Duration
 	// Timeout, when set, replaces the timeout of every cluster exercise. The
@@ -79,11 +83,17 @@ const DefaultTimeout = 60 * time.Second
 
 // Availability looks at what this machine can run right now.
 func (e *Env) Availability(ctx context.Context) Availability {
-	if e == nil || e.Kube == nil || e.Kube.Verify(ctx) != nil {
-		return Availability{}
+	var av Availability
+	if e != nil && e.Helm != nil && runtime.GOOS != "windows" && e.Helm.Has() {
+		av.Helm = true
 	}
-	n, _ := e.Kube.Nodes(ctx)
-	return Availability{Cluster: true, Nodes: n, Addons: e.Kube.ReadyAddons(ctx)}
+	if e == nil || e.Kube == nil || e.Kube.Verify(ctx) != nil {
+		return av
+	}
+	av.Cluster = true
+	av.Nodes, _ = e.Kube.Nodes(ctx)
+	av.Addons = e.Kube.ReadyAddons(ctx)
+	return av
 }
 
 // Result is what a successful run reports.
@@ -150,6 +160,19 @@ func (e Exercise) Run(ctx context.Context, env *Env) (Result, error) {
 	if e.Mode == ModeFix {
 		return e.RunSource(ctx, env, nil) // there is no file to read
 	}
+	if e.Mode == ModeChart {
+		files, err := e.chartFilesOnDisk()
+		if err != nil {
+			return Result{}, err
+		}
+		res, err := e.RunChart(ctx, env, files)
+		if err == nil {
+			if err := markPassed(e.Name); err != nil {
+				return Result{}, fmt.Errorf("it passes, but cannot save your progress in %s: %w", ProgressFile, err)
+			}
+		}
+		return res, err
+	}
 	src, err := os.ReadFile(e.File())
 	if err != nil {
 		return Result{}, fmt.Errorf("cannot read %s: %w", e.File(), err)
@@ -165,6 +188,15 @@ func (e Exercise) Run(ctx context.Context, env *Env) (Result, error) {
 
 // RunSource checks src as if it were the content of the exercise file.
 func (e Exercise) RunSource(ctx context.Context, env *Env, src []byte) (Result, error) {
+	if e.Mode == ModeChart {
+		// The shipped chart, with src as the file the learner edits.
+		files, err := e.chartFilesEmbedded(env.Embedded)
+		if err != nil {
+			return Result{}, err
+		}
+		files[e.Edit] = src
+		return e.RunChart(ctx, env, files)
+	}
 	if e.Mode == ModeCluster || e.Mode == ModeFix || e.Mode == ModeQuery {
 		if reason := e.SkipReason(env.Availability(ctx)); reason != "" {
 			return Result{}, &SkippedError{fmt.Sprintf("%s %s", e.Name, reason)}
@@ -191,24 +223,8 @@ func (e Exercise) RunSource(ctx context.Context, env *Env, src []byte) (Result, 
 	if len(objs) == 0 {
 		return Result{}, &FailedError{Lines: []string{"The file has no Kubernetes objects."}}
 	}
-
-	if c.Schema == "strict" {
-		var problems []string
-		for _, o := range objs {
-			ps, err := env.Validator.Validate(o)
-			if err != nil {
-				return Result{}, fmt.Errorf("%s: %w", e.Name, err)
-			}
-			for _, p := range ps {
-				problems = append(problems, fmt.Sprintf("%s %s: %s", o["kind"], objectName(o), p))
-			}
-		}
-		if len(problems) > 0 {
-			return Result{}, &FailedError{Lines: problems}
-		}
-	}
-	if failures := c.Run(objs); len(failures) > 0 {
-		return Result{}, &FailedError{Lines: failures}
+	if err := e.checkObjects(env, c, objs); err != nil {
+		return Result{}, err
 	}
 	if e.Mode == ModeCluster {
 		if err := e.runCluster(ctx, env, c, src); err != nil {
@@ -216,6 +232,30 @@ func (e Exercise) RunSource(ctx context.Context, env *Env, src []byte) (Result, 
 		}
 	}
 	return Result{Exercise: e, Objects: len(objs)}, nil
+}
+
+// checkObjects is what every mode that ends in Kubernetes objects does with
+// them: the strict schema, then the assertions of the check.
+func (e Exercise) checkObjects(env *Env, c *check.Compiled, objs []map[string]any) error {
+	if c.Schema == "strict" {
+		var problems []string
+		for _, o := range objs {
+			ps, err := env.Validator.Validate(o)
+			if err != nil {
+				return fmt.Errorf("%s: %w", e.Name, err)
+			}
+			for _, p := range ps {
+				problems = append(problems, fmt.Sprintf("%s %s: %s", o["kind"], objectName(o), p))
+			}
+		}
+		if len(problems) > 0 {
+			return &FailedError{Lines: problems}
+		}
+	}
+	if failures := c.Run(objs); len(failures) > 0 {
+		return &FailedError{Lines: failures}
+	}
+	return nil
 }
 
 // runFix looks at the cluster and says whether the learner has repaired it. The

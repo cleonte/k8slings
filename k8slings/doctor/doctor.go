@@ -10,8 +10,10 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"runtime"
 	"strings"
 
+	"github.com/cleonte/k8slings/k8slings/chart"
 	"github.com/cleonte/k8slings/k8slings/cluster"
 	"github.com/cleonte/k8slings/k8slings/exercises"
 )
@@ -54,6 +56,9 @@ type Env struct {
 	// need no cluster (kubectl create --dry-run=client) run with it alone. Nil
 	// skips the check.
 	HasKubectl func() bool
+	// HelmVersion is the version of the installed helm ("4.3.2"), or an error
+	// when there is none. The chart exercises render with it. Nil skips the check.
+	HelmVersion func() (string, error)
 }
 
 // DefaultEnv is the environment of this machine: its tools, the schemas and the cluster.
@@ -65,6 +70,9 @@ func DefaultEnv(schemas fs.FS, cl *cluster.Cluster) Env {
 				return cl.Runner.Has("kubectl")
 			}
 			return cluster.ExecRunner{}.Has("kubectl")
+		},
+		HelmVersion: func() (string, error) {
+			return cluster.Helm{Runner: cluster.ExecRunner{}}.Version(context.Background())
 		},
 		FileExists: func(path string) bool {
 			_, err := os.Stat(path)
@@ -110,6 +118,9 @@ func offlineChecks(infoFile string, env Env) []Check {
 	if c, ok := kubectlCheck(all, env); ok {
 		checks = append(checks, c)
 	}
+	if c, ok := helmCheck(all, env); ok {
+		checks = append(checks, c)
+	}
 	if env.Missing != nil {
 		if missing := env.Missing(); len(missing) > 0 {
 			checks = append(checks, Check{Name: "Exercise set", Status: Warn,
@@ -138,6 +149,43 @@ func kubectlCheck(all []exercises.Exercise, env Env) (Check, bool) {
 		return Check{Name: "kubectl (offline queries)", Status: OK, Detail: fmt.Sprintf("found (it runs the %d query exercise(s) that need no cluster)", n)}, true
 	}
 	return Check{Name: "kubectl (offline queries)", Status: Warn, Detail: fmt.Sprintf("not found: the %d query exercise(s) that need no cluster are skipped until it is installed (https://kubernetes.io/docs/tasks/tools/)", n)}, true
+}
+
+// helmCheck is for the chart exercises, which render with helm and need no
+// cluster. A missing helm is only a warning: the exercises are skipped, and
+// every other exercise still runs. A different helm is a warning too, because
+// the exercises are proven with one version (chart.HelmVersion).
+func helmCheck(all []exercises.Exercise, env Env) (Check, bool) {
+	n := 0
+	for _, e := range all {
+		if e.Mode == exercises.ModeChart {
+			n++
+		}
+	}
+	if n == 0 || env.HelmVersion == nil {
+		return Check{}, false
+	}
+	const name = "helm (chart exercises)"
+	if runtime.GOOS == "windows" {
+		return Check{Name: name, Status: Warn, Detail: fmt.Sprintf("the %d chart exercise(s) run on Linux and macOS only for now, and are skipped here", n)}, true
+	}
+	version, err := env.HelmVersion()
+	if err != nil {
+		return Check{Name: name, Status: Warn, Detail: fmt.Sprintf("not found: the %d chart exercise(s) are skipped until it is installed (https://helm.sh/docs/intro/install/); they are proven with helm %s", n, chart.HelmVersion)}, true
+	}
+	if majorMinor(version) != majorMinor(chart.HelmVersion) {
+		return Check{Name: name, Status: Warn, Detail: fmt.Sprintf("helm %s is installed, but the %d chart exercise(s) are proven with helm %s: they may render a little differently", version, n, chart.HelmVersion)}, true
+	}
+	return Check{Name: name, Status: OK, Detail: fmt.Sprintf("helm %s (it runs the %d chart exercise(s), which need no cluster)", version, n)}, true
+}
+
+// majorMinor is "4.3" for "4.3.2".
+func majorMinor(version string) string {
+	parts := strings.SplitN(strings.TrimPrefix(version, "v"), ".", 3)
+	if len(parts) < 2 {
+		return version
+	}
+	return parts[0] + "." + parts[1]
 }
 
 // Ready reports whether a group has no failures and no warnings.
@@ -199,7 +247,7 @@ func filesCheck(all []exercises.Exercise, env Env) Check {
 func modesCheck(all []exercises.Exercise, clusterReady bool) Check {
 	needs := 0
 	for _, e := range all {
-		if e.Mode != exercises.ModeManifest && (e.Mode != exercises.ModeQuery || !e.Offline) {
+		if e.Mode != exercises.ModeManifest && e.Mode != exercises.ModeChart && (e.Mode != exercises.ModeQuery || !e.Offline) {
 			needs++
 		}
 	}

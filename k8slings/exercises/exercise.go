@@ -14,18 +14,21 @@ import (
 
 	"github.com/cleonte/lingscore/marker"
 
+	"github.com/cleonte/k8slings/k8slings/chart"
 	"github.com/cleonte/k8slings/k8slings/cluster"
 	"github.com/pelletier/go-toml/v2"
 )
 
 // Modes an exercise can run in: manifest needs no cluster, cluster applies the
 // exercise to one, fix breaks the cluster for the learner to repair, query has
-// the learner write one kubectl command and compares what it prints.
+// the learner write one kubectl command and compares what it prints, and chart
+// has the learner repair a Helm chart that `helm template` renders (no cluster).
 const (
 	ModeManifest = "manifest"
 	ModeCluster  = "cluster"
 	ModeFix      = "fix"
 	ModeQuery    = "query"
+	ModeChart    = "chart"
 )
 
 // File names inside an exercise folder.
@@ -63,6 +66,10 @@ type Exercise struct {
 	Requires []string
 	// Timeout is how long cluster and fix modes wait for the check to pass.
 	Timeout string
+	// Edit is the file of a chart exercise that carries the "I AM NOT DONE"
+	// marker, relative to Path (a chart exercise is a folder of files, and the
+	// learner may repair any of them).
+	Edit string
 	// Offline marks a query exercise that needs no cluster (kubectl create ...
 	// --dry-run=client). It has no setup.yaml.
 	Offline bool
@@ -90,8 +97,12 @@ func ParseInfo(data []byte) ([]Exercise, error) {
 			return nil, fmt.Errorf("info.toml: duplicate exercise %q", e.Name)
 		case e.Path == "" || e.Topic == "" || e.Hint == "":
 			return nil, fmt.Errorf("info.toml: exercise %q needs path, topic and hint", e.Name)
-		case e.Mode != ModeManifest && e.Mode != ModeCluster && e.Mode != ModeFix && e.Mode != ModeQuery:
+		case e.Mode != ModeManifest && e.Mode != ModeCluster && e.Mode != ModeFix && e.Mode != ModeQuery && e.Mode != ModeChart:
 			return nil, fmt.Errorf("info.toml: exercise %q has unknown mode %q", e.Name, e.Mode)
+		case e.Mode == ModeChart && (e.Edit == "" || chart.CheckInside(e.Edit) != nil):
+			return nil, fmt.Errorf("info.toml: chart exercise %q needs edit, the file inside its folder that carries the marker", e.Name)
+		case e.Mode != ModeChart && e.Edit != "":
+			return nil, fmt.Errorf("info.toml: exercise %q has edit, which only a chart exercise has", e.Name)
 		case e.Offline && e.Mode != ModeQuery:
 			return nil, fmt.Errorf("info.toml: exercise %q is offline, which only a query exercise can be", e.Name)
 		}
@@ -235,6 +246,9 @@ func (e Exercise) CheckPath() string { return path.Join(e.Path, CheckFile) }
 
 // Source is the file the learner edits, an embedded name like CheckPath.
 func (e Exercise) Source() string {
+	if e.Mode == ModeChart {
+		return path.Join(e.Path, e.Edit)
+	}
 	if e.Mode == ModeQuery {
 		return path.Join(e.Path, AnswerFile)
 	}
@@ -248,6 +262,9 @@ func (e Exercise) SolutionPath() string {
 	}
 	if e.Mode == ModeQuery {
 		return path.Join("solutions", strings.TrimPrefix(e.Path, "exercises/"), AnswerFile)
+	}
+	if e.Mode == ModeChart {
+		return path.Join("solutions", strings.TrimPrefix(e.Path, "exercises/"), e.Edit)
 	}
 	return path.Join("solutions", strings.TrimPrefix(e.Path, "exercises/"), ExerciseFile)
 }

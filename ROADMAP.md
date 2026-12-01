@@ -6,7 +6,7 @@ Counts in this file are planning numbers. Once the consistency test exists (Phas
 
 ## Where things stand
 
-Phases 0 to 4 are done (fix mode shipped in 0.3.0): manifest mode, cluster mode (an isolated kind cluster, declarative check steps, a runner with diagnostics, image preload), `watch`, `doctor`, CI on Linux, Windows and a real kind cluster, fix mode with its troubleshooting exercises, and the exercises of <!-- count:topics -->25<!-- /count --> topics. The first prototype (a cluster-only version with 19 exercises) has been fully migrated and removed from the tree. Phase 5 (add-ons, autoscaling, ingress and Gateway API) and Phase 6 (the release, v1.0.0) are done too; troubleshooting keeps growing.
+Phases 0 to 4 are done (fix mode shipped in 0.3.0): manifest mode, cluster mode (an isolated kind cluster, declarative check steps, a runner with diagnostics, image preload), `watch`, `doctor`, CI on Linux, Windows and a real kind cluster, fix mode with its troubleshooting exercises, and the exercises of <!-- count:topics -->26<!-- /count --> topics. The first prototype (a cluster-only version with 19 exercises) has been fully migrated and removed from the tree. Phase 5 (add-ons, autoscaling, ingress and Gateway API) and Phase 6 (the release, v1.0.0) are done too; troubleshooting keeps growing.
 
 ## Facts checked while writing this design (2026-11-04)
 
@@ -183,7 +183,8 @@ Branch per add-on.
 
 - [x] `metrics-server` add-on (pinned, `--kubelet-insecure-tls`); HPA exercises (`autoscaling1` to `autoscaling5`; a scale-up under load is not built: about 60 s of CI for one lesson).
 - [x] Gateway add-on (Gateway API v1.6.1 CRDs plus Traefik v3.7.20, which serves both Ingress and the Gateway API; reached through its ClusterIP Service, so no `extraPortMappings` and no recreate); Ingress and Gateway API exercises (`ingress1` to `ingress4`, `gatewayapi1` to `gatewayapi8`) and offline schemas for the Gateway API kinds.
-- [ ] Optional/extras: Helm basics (offline `helm template` check), PodDisruptionBudgets, ResourceQuota deep-dives, Pod Security Admission enforcement, custom resources and CEL validation rules (ties back to the assertion format).
+- [x] Helm: the **chart** mode (an offline `helm template` check with the `helm` binary, pinned in `chart.HelmVersion`, run only from `cluster/helm.go`) and the first two exercises of the `helm` topic (`helm1`, `helm2`). More follow in separate PRs: `default` and `required`, `--set` against `values.yaml`, an `{{ if }}` that drops an object, a named template in `_helpers.tpl` (needs `all:exercises` in the embed, see CLAUDE.md).
+- [ ] Optional/extras: PodDisruptionBudgets, ResourceQuota deep-dives, Pod Security Admission enforcement, custom resources and CEL validation rules (ties back to the assertion format).
 - [x] A separate add-on CI job (`addons.yml`).
 
 ## Phase 6 — CI, release and v1.0

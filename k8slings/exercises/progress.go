@@ -2,6 +2,7 @@ package exercises
 
 import (
 	"fmt"
+	"runtime"
 	"slices"
 	"strings"
 )
@@ -11,6 +12,9 @@ import (
 type Availability struct {
 	Cluster bool
 	Nodes   int
+	// Helm says that helm can render charts here: it is installed, and this is
+	// not Windows (chart exercises are Linux and macOS only for now).
+	Helm bool
 	// Addons says, for every add-on of the registry, whether it is installed and
 	// ready. An add-on that is not in the map is not known to this build.
 	Addons map[string]bool
@@ -39,6 +43,10 @@ func (e Exercise) skip(av Availability) (missing []string, reason string) {
 	case ModeCluster, ModeFix:
 		if !av.Cluster {
 			return nil, "needs the cluster: run `k8slings cluster up`"
+		}
+	case ModeChart:
+		if !av.Helm {
+			return nil, HelmSkipReason()
 		}
 	case ModeQuery:
 		if !e.Offline && !av.Cluster {
@@ -72,6 +80,14 @@ func (e Exercise) skip(av Availability) (missing []string, reason string) {
 		return nil, fmt.Sprintf("needs the %s add-on, which is not available yet", unknownName)
 	}
 	return nil, ""
+}
+
+// HelmSkipReason is what a chart exercise says when it cannot run here.
+func HelmSkipReason() string {
+	if runtime.GOOS == "windows" {
+		return "needs helm, and chart exercises run on Linux and macOS only for now"
+	}
+	return "needs helm: install it (https://helm.sh/docs/intro/install/), then run it again"
 }
 
 // Progress counts the exercises that are done and the exercises there are.
