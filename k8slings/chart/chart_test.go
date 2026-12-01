@@ -113,7 +113,7 @@ func TestWorkflowInstallsThePinnedHelm(t *testing.T) {
 	if !strings.Contains(string(data), `HELM_VERSION: "`+HelmVersion+`"`) {
 		t.Errorf("test.yml does not install helm %s (chart.HelmVersion): change both together, with the new checksum", HelmVersion)
 	}
-	if !regexp.MustCompile(`HELM_SHA256: [0-9a-f]{64}\n`).Match(data) {
+	if !regexp.MustCompile(`HELM_SHA256: [0-9a-f]{64}\r?\n`).Match(data) {
 		t.Error("test.yml must verify the download against a SHA-256")
 	}
 	if !strings.Contains(string(data), "K8SLINGS_REQUIRE_HELM") {

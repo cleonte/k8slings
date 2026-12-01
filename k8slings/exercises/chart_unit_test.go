@@ -3,6 +3,7 @@ package exercises_test
 import (
 	"context"
 	"errors"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -29,6 +30,9 @@ func (f *fakeRenderer) Template(_ context.Context, _ map[string][]byte, o chart.
 
 func chartExercise(t *testing.T) exercises.Exercise {
 	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("chart exercises run on Linux and macOS only for now: Env.Availability says there is no helm there, whatever the renderer is")
+	}
 	for _, ex := range load(t) {
 		if ex.Mode == exercises.ModeChart {
 			return ex

@@ -116,9 +116,9 @@ func TestManifest(t *testing.T) {
 
 // Every folder below exercises/ and solutions/ must belong to an exercise.
 func TestNoOrphans(t *testing.T) {
-	known := map[string]bool{}
+	known := map[string]string{} // folder -> mode
 	for _, ex := range load(t) {
-		known[ex.Path] = true
+		known[ex.Path] = ex.Mode
 	}
 	for _, root := range []struct {
 		fsys   fs.FS
@@ -133,12 +133,19 @@ func TestNoOrphans(t *testing.T) {
 				dir = "exercises/" + strings.TrimPrefix(dir, "solutions/")
 			}
 			// A chart exercise is a folder tree (templates/, alternative-*/ and
-			// shortcut-*/ below solutions): the file belongs to the nearest known
-			// folder above it, and only to one that is an exercise's own.
-			for !known[dir] && strings.Count(dir, "/") > 2 {
-				dir = path.Dir(dir)
+			// shortcut-*/ below solutions): its files belong to it at any depth.
+			// Every other exercise is a flat folder.
+			if _, ok := known[dir]; !ok {
+				for up := path.Dir(dir); strings.Count(up, "/") >= 2; up = path.Dir(up) {
+					if mode, ok := known[up]; ok {
+						if mode == exercises.ModeChart {
+							dir = up
+						}
+						break
+					}
+				}
 			}
-			if !known[dir] {
+			if _, ok := known[dir]; !ok {
 				t.Errorf("%s does not belong to an exercise in info.toml", p)
 			}
 			return nil
