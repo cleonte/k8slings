@@ -1,4 +1,11 @@
-shipped: "is not Bound yet"
+shipped: "No StorageClass of this cluster is called"
+objects:
+  - select: {kind: PersistentVolumeClaim, name: notes}
+    assert:
+      - expr: "!has(object.spec.storageClassName) || object.spec.storageClassName == 'standard'"
+        message: "No StorageClass of this cluster is called like the one this claim names. `k8slings kubectl get storageclass` lists them."
+      - expr: "object.spec.accessModes.all(m, m != 'ReadWriteMany' && m != 'ReadOnlyMany')"
+        message: "The storage of this cluster is a disk on one node: it cannot be shared by many nodes."
 steps:
   - assert:
       resource: pvc/notes
