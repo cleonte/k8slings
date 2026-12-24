@@ -1,5 +1,5 @@
-# Traefik v3.7.20, rendered by scripts/render-addons.sh:
-#   helm template traefik traefik/traefik --version 42.4.3 --namespace addon-traefik -f scripts/addons/traefik-values.yaml
+# Traefik v3.8.3, rendered by scripts/render-addons.sh:
+#   helm template traefik traefik/traefik --version 43.3.1 --namespace addon-traefik -f scripts/addons/traefik-values.yaml
 # Pinned and committed; never rendered or fetched at run time (see addons/gateway/addon.yaml).
 apiVersion: v1
 kind: Namespace
@@ -16,8 +16,8 @@ metadata:
   labels:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/instance: traefik-addon-traefik
-    app.kubernetes.io/version: "v3.7.20"
-    helm.sh/chart: traefik-42.4.3
+    app.kubernetes.io/version: "v3.8.3"
+    helm.sh/chart: traefik-43.3.1
     app.kubernetes.io/managed-by: Helm
   annotations:
 automountServiceAccountToken: false
@@ -30,8 +30,8 @@ metadata:
   labels:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/instance: traefik-addon-traefik
-    app.kubernetes.io/version: "v3.7.20"
-    helm.sh/chart: traefik-42.4.3
+    app.kubernetes.io/version: "v3.8.3"
+    helm.sh/chart: traefik-43.3.1
     app.kubernetes.io/managed-by: Helm
 rules:
   - apiGroups:
@@ -51,12 +51,6 @@ rules:
     verbs:
       - list
       - watch
-  - apiGroups:
-      - ""
-    resources:
-      - pods
-    verbs:
-      - get
   - apiGroups:
       - ""
     resources:
@@ -90,6 +84,13 @@ rules:
       - list
       - watch
   - apiGroups:
+      - certificates.k8s.io
+    resources:
+      - clustertrustbundles
+    verbs:
+      - list
+      - watch
+  - apiGroups:
       - ""
     resources:
       - namespaces
@@ -104,6 +105,7 @@ rules:
       - gateways
       - grpcroutes
       - httproutes
+      - listenersets
       - referencegrants
       - tcproutes
       - tlsroutes
@@ -119,6 +121,7 @@ rules:
       - gateways/status
       - grpcroutes/status
       - httproutes/status
+      - listenersets/status
       - tcproutes/status
       - tlsroutes/status
     verbs:
@@ -133,13 +136,55 @@ metadata:
   labels:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/instance: traefik-addon-traefik
-    app.kubernetes.io/version: "v3.7.20"
-    helm.sh/chart: traefik-42.4.3
+    app.kubernetes.io/version: "v3.8.3"
+    helm.sh/chart: traefik-43.3.1
     app.kubernetes.io/managed-by: Helm
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: traefik-addon-traefik
+subjects:
+  - kind: ServiceAccount
+    name: traefik
+    namespace: addon-traefik
+---
+# Source: traefik/templates/rbac/role.yaml
+kind: Role
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: traefik
+  namespace: addon-traefik
+  labels:
+    app.kubernetes.io/name: traefik
+    app.kubernetes.io/instance: traefik-addon-traefik
+    app.kubernetes.io/version: "v3.8.3"
+    helm.sh/chart: traefik-43.3.1
+    app.kubernetes.io/managed-by: Helm
+rules:
+  # Traefik reads its own pod to add Kubernetes attributes to OpenTelemetry resources.
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - get
+---
+# Source: traefik/templates/rbac/rolebinding.yaml
+kind: RoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: traefik
+  namespace: addon-traefik
+  labels:
+    app.kubernetes.io/name: traefik
+    app.kubernetes.io/instance: traefik-addon-traefik
+    app.kubernetes.io/version: "v3.8.3"
+    helm.sh/chart: traefik-43.3.1
+    app.kubernetes.io/managed-by: Helm
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: traefik
 subjects:
   - kind: ServiceAccount
     name: traefik
@@ -154,8 +199,8 @@ metadata:
   labels:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/instance: traefik-addon-traefik
-    app.kubernetes.io/version: "v3.7.20"
-    helm.sh/chart: traefik-42.4.3
+    app.kubernetes.io/version: "v3.8.3"
+    helm.sh/chart: traefik-43.3.1
     app.kubernetes.io/managed-by: Helm
   annotations:
 spec:
@@ -178,8 +223,8 @@ metadata:
   labels:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/instance: traefik-addon-traefik
-    app.kubernetes.io/version: "v3.7.20"
-    helm.sh/chart: traefik-42.4.3
+    app.kubernetes.io/version: "v3.8.3"
+    helm.sh/chart: traefik-43.3.1
     app.kubernetes.io/managed-by: Helm
   annotations:
 spec:
@@ -205,7 +250,7 @@ spec:
         app.kubernetes.io/instance: traefik-addon-traefik
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: traefik
-        app.kubernetes.io/version: v3.7.20
+        app.kubernetes.io/version: v3.8.3
     spec:
       automountServiceAccountToken: true
       containers:
@@ -224,6 +269,7 @@ spec:
         - --providers.kubernetesgateway
         - --providers.kubernetesgateway.statusaddress.service.name=traefik
         - --providers.kubernetesgateway.statusaddress.service.namespace=addon-traefik
+        - --providers.kubernetesgateway.gatewayClass=traefik
         - --entryPoints.web.transport.lifeCycle.requestAcceptGraceTimeout=5s
         - --entryPoints.websecure.http.tls=true
         - --entryPoints.websecure.transport.lifeCycle.requestAcceptGraceTimeout=5s
@@ -239,7 +285,7 @@ spec:
               fieldPath: metadata.namespace
         - name: USER
           value: traefik
-        image: docker.io/traefik:v3.7.20
+        image: docker.io/traefik:v3.8.3
         imagePullPolicy: IfNotPresent
         lifecycle: null
         livenessProbe:
@@ -312,8 +358,8 @@ metadata:
   labels:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/instance: traefik-addon-traefik
-    app.kubernetes.io/version: "v3.7.20"
-    helm.sh/chart: traefik-42.4.3
+    app.kubernetes.io/version: "v3.8.3"
+    helm.sh/chart: traefik-43.3.1
     app.kubernetes.io/managed-by: Helm
   name: traefik
 spec:
@@ -328,8 +374,8 @@ metadata:
   labels:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/instance: traefik-addon-traefik
-    app.kubernetes.io/version: "v3.7.20"
-    helm.sh/chart: traefik-42.4.3
+    app.kubernetes.io/version: "v3.8.3"
+    helm.sh/chart: traefik-43.3.1
     app.kubernetes.io/managed-by: Helm
 spec:
   gatewayClassName: traefik
@@ -350,8 +396,8 @@ metadata:
   labels:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/instance: traefik-addon-traefik
-    app.kubernetes.io/version: "v3.7.20"
-    helm.sh/chart: traefik-42.4.3
+    app.kubernetes.io/version: "v3.8.3"
+    helm.sh/chart: traefik-43.3.1
     app.kubernetes.io/managed-by: Helm
 spec:
   controllerName: traefik.io/gateway-controller

@@ -34,3 +34,6 @@ ports:
   websecure:
     expose:
       default: false
+# The chart has not caught up with the newest patch release yet.
+image:
+  tag: v3.8.3
