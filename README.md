@@ -115,9 +115,21 @@ A fix exercise (the troubleshooting topic and the capstone) breaks the cluster o
 
 All of this only ever touches the `k8slings` kind cluster and its own namespaces (`k8slings-<exercise>`), never the cluster in your `~/.kube/config`.
 
+## Learning path
+
+One way to go from no Kubernetes to working with it. The exercises are already in learning order, so `k8slings watch` walks you through them; the stages below say what to do around them.
+
+1. **Basics, no cluster.** Pods, labels, namespaces, Deployments, Services, configuration and probes. Read the matching [Kubernetes concepts](https://kubernetes.io/docs/concepts/) page when an exercise is new to you.
+2. **Watch it run.** Create the cluster (`k8slings cluster up`) and do the cluster exercises: rollouts, Jobs, storage, scheduling, access control and network policies. Practise the query exercises until `jsonpath` and `--sort-by` feel ordinary.
+3. **Deploy something of your own.** Take a small application you know, write its manifests, then package it with Helm or Kustomize. Break it on purpose (a wrong selector, a failing probe, a tight quota) and diagnose it from the events and logs.
+4. **Debug like on call.** Do the troubleshooting exercises and the capstone without the hints first.
+5. **Go further.** Ingress and the Gateway API, autoscaling, then a GitOps tool such as [Argo CD](https://argo-cd.readthedocs.io/) or [Flux](https://fluxcd.io/). The last two are not part of k8slings.
+
+If you want a certificate as a deadline, the CNCF has [KCNA](https://training.linuxfoundation.org/certification/kubernetes-cloud-native-associate/) as an entry exam, [CKAD](https://training.linuxfoundation.org/certification/certified-kubernetes-application-developer-ckad/) for developers and [CKA](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/) for operators. CKAD and CKA are hands-on. k8slings is practice for them, not a course that covers their whole curriculum: check the current one before you book. [Killercoda](https://killercoda.com/) has free scenarios in the browser for more exam-style practice.
+
 ## Status
 
-k8slings is young. The offline and cluster exercises described above work and are proven in CI on every change, including on a real kind cluster. Still to come, see the [roadmap](ROADMAP.md): more troubleshooting exercises (there is one so far), Kustomize, and exercises that need add-ons (HPA, Ingress and the Gateway API).
+k8slings is young. Everything described above works and is proven in CI on every change, including on a real kind cluster. Still to come, see the [roadmap](ROADMAP.md): more exercises per topic, Kustomize, and extras such as Pod Security Admission and custom resources.
 
 ## Contributing
 
