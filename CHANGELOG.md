@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-24
+
+### Changed
+
+- Go dependencies updated, including Bubble Tea 2.4.1.
+- README: a learning path, and an up-to-date Status section.
+
+### Security
+
+- Built with a current Go release, which fixes standard library vulnerabilities in the released binaries.
+
 ## [1.2.1] - 2026-12-01
 
 ### Fixed
@@ -279,7 +290,8 @@ The first release: a Rustlings-style course for Kubernetes, built like [golings]
 - CI runs on Linux (Go 1.26, 1.27 and stable) and Windows, a weekly macOS smoke test, and the cluster job.
 - A weekly job opens an issue when a newer kind release or Kubernetes node image than the pinned ones is out.
 
-[Unreleased]: https://github.com/cleonte/k8slings/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/cleonte/k8slings/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/cleonte/k8slings/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/cleonte/k8slings/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/cleonte/k8slings/compare/v1.1.3...v1.2.0
 [1.1.3]: https://github.com/cleonte/k8slings/compare/v1.1.2...v1.1.3
