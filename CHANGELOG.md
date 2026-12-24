@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-24
+
 ### Changed
 
 - The **gateway** add-on is Traefik v3.8.3 now (it was v3.7.20), from chart 43.3.1; it fixes three security advisories. The **gateway-api** add-on is Gateway API v1.7.1 (it was v1.6.1), which Traefik 3.8 requires. `cluster addon install gateway` updates both.
@@ -294,7 +296,8 @@ The first release: a Rustlings-style course for Kubernetes, built like [golings]
 - CI runs on Linux (Go 1.26, 1.27 and stable) and Windows, a weekly macOS smoke test, and the cluster job.
 - A weekly job opens an issue when a newer kind release or Kubernetes node image than the pinned ones is out.
 
-[Unreleased]: https://github.com/cleonte/k8slings/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/cleonte/k8slings/compare/v1.2.3...HEAD
+[1.2.3]: https://github.com/cleonte/k8slings/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/cleonte/k8slings/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/cleonte/k8slings/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/cleonte/k8slings/compare/v1.1.3...v1.2.0
