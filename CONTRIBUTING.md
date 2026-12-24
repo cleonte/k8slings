@@ -2,6 +2,17 @@
 
 Thanks for helping. The design is in [CLAUDE.md](CLAUDE.md) and the plan in [ROADMAP.md](ROADMAP.md); read the exercise rules in CLAUDE.md before you add one.
 
+## Your first exercise
+
+The easiest way in is an offline manifest exercise: you need Go, no cluster.
+
+1. Pick an issue labelled [good first issue](https://github.com/cleonte/k8slings/labels/good%20first%20issue) and say on it that you are taking it.
+2. Copy the closest existing exercise, its solution and its `info.toml` entry, and change them.
+3. Raise the exercise count in the `README.md` marker (a test compares it with `info.toml`).
+4. Run `go test ./...`. When it passes, open a pull request.
+
+The sections below say what each file must hold.
+
 ## Adding a manifest exercise
 
 An exercise is a folder `exercises/<topic>/<name>/` with three files, plus a solution and a manifest entry:
