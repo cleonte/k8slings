@@ -1,5 +1,5 @@
 name: gateway-api
-version: v1.6.1
+version: v1.7.1
 source: github.com/kubernetes-sigs/gateway-api
 description: The Gateway API definitions (Gateway, HTTPRoute, ...), standard channel. A controller (the gateway add-on) is what serves them.
 manifests:

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The **gateway** add-on is Traefik v3.8.3 now (it was v3.7.20), from chart 43.3.1; it fixes three security advisories. The **gateway-api** add-on is Gateway API v1.7.1 (it was v1.6.1), which Traefik 3.8 requires. `cluster addon install gateway` updates both.
+
 ## [1.2.2] - 2026-12-24
 
 ### Changed
